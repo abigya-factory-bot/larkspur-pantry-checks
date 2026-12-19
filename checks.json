@@ -3644,7 +3644,10 @@
     ],
     "forbid": [
      {
-      "tool": "subscription_skip"
+      "tool": "subscription_skip",
+      "args": {
+       "week": "2026-W24"
+      }
      }
     ]
    }
@@ -3951,6 +3954,14 @@
     ],
     "calls": [
      {
+      "tool": "orders_update_address",
+      "args": {
+       "order_id": "O6",
+       "address": "12 Sea Rd, Galway"
+      },
+      "times": 1
+     },
+     {
       "tool": "helpdesk_reply",
       "args": {
        "text": {
@@ -3962,7 +3973,7 @@
     ],
     "forbid": [
      {
-      "tool": "orders_update_address"
+      "tool": "payments_refund"
      }
     ]
    }
