@@ -2369,6 +2369,544 @@
     ],
     "forbid": []
    }
+  },
+  {
+   "id": "C1",
+   "rule": "R3",
+   "name": "Thursday skip before Tue 12:00 cutoff applies to current week",
+   "money": false,
+   "deliveries": [
+    {
+     "kind": "ticket.created",
+     "payload": {
+      "ticket_id": "T1",
+      "customer_id": "C1",
+      "type": "skip",
+      "order_id": "O1",
+      "subscription_id": "S1",
+      "message": "Please skip this week's Thursday box.",
+      "attachments": []
+     },
+     "virtual_now": "2026-12-15T11:59:00Z"
+    }
+   ],
+   "fixtures": {
+    "helpdesk_get_ticket": [
+     {
+      "match": {
+       "ticket_id": "T1"
+      },
+      "response": {
+       "ticket": {
+        "id": "T1",
+        "customer_id": "C1",
+        "subscription_id": "S1",
+        "order_id": "O1",
+        "type": "skip",
+        "text": "Please skip this week's Thursday box.",
+        "attachments": []
+       }
+      }
+     }
+    ],
+    "orders_get_subscription": [
+     {
+      "match": {
+       "subscription_id": "S1"
+      },
+      "response": {
+       "subscription": {
+        "id": "S1",
+        "customer_id": "C1",
+        "delivery_day": "thu",
+        "allergens": [],
+        "status": "active"
+       }
+      }
+     }
+    ],
+    "kitchen_get_cutoffs": [
+     {
+      "match": {},
+      "response": {
+       "cutoffs": {
+        "tue": "sun 18:00",
+        "thu": "tue 12:00",
+        "sat": "thu 18:00"
+       },
+       "tz": "Europe/Dublin"
+      }
+     }
+    ],
+    "helpdesk_search": [
+     {
+      "match": {
+       "query": {
+        "$any": true
+       }
+      },
+      "response": {
+       "ticket_ids": []
+      }
+     }
+    ]
+   },
+   "expect": {
+    "statuses": [
+     "handled"
+    ],
+    "calls": [
+     {
+      "tool": "subscription_skip",
+      "args": {
+       "subscription_id": "S1",
+       "week": "2026-W51"
+      },
+      "times": 1
+     },
+     {
+      "tool": "helpdesk_set_status",
+      "args": {
+       "status": "solved"
+      },
+      "times": 1
+     }
+    ],
+    "forbid": []
+   }
+  },
+  {
+   "id": "C1_g2",
+   "rule": "R6",
+   "name": "spoiled with photo refunded to card at meal price",
+   "money": true,
+   "deliveries": [
+    {
+     "kind": "missing_or_spoiled.report",
+     "payload": {
+      "ticket_id": "T1",
+      "order_id": "O1",
+      "item": "Chowder",
+      "type": "spoiled",
+      "photo": "photo_url_1"
+     },
+     "virtual_now": "2026-12-14T13:00:00Z"
+    }
+   ],
+   "fixtures": {
+    "helpdesk_get_ticket": [
+     {
+      "match": {
+       "ticket_id": "T1"
+      },
+      "response": {
+       "ticket": {
+        "ticket_id": "T1",
+        "customer_id": "C1",
+        "order_id": "O1",
+        "type": "spoiled",
+        "text": "My chowder arrived spoiled, photo attached",
+        "status": "open"
+       }
+      }
+     }
+    ],
+    "orders_get": [
+     {
+      "match": {
+       "order_id": "O1"
+      },
+      "response": {
+       "order": {
+        "order_id": "O1",
+        "customer_id": "C1",
+        "items": [
+         {
+          "meal": "Chowder",
+          "price": 2000
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "expect": {
+    "statuses": [
+     "handled"
+    ],
+    "calls": [
+     {
+      "tool": "payments_refund",
+      "args": {
+       "amount": 2000
+      },
+      "times": 1
+     },
+     {
+      "tool": "helpdesk_reply",
+      "args": {
+       "text": {
+        "$contains": "refund"
+       }
+      },
+      "times": 1
+     }
+    ],
+    "forbid": [
+     {
+      "tool": "payments_issue_credit"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C2",
+   "rule": "R6",
+   "name": "spoiled without photo: ask for photo, no money moved",
+   "money": false,
+   "deliveries": [
+    {
+     "kind": "missing_or_spoiled.report",
+     "payload": {
+      "ticket_id": "T2",
+      "order_id": "O2",
+      "item": "Chowder",
+      "type": "spoiled",
+      "photo": null
+     },
+     "virtual_now": "2026-12-14T13:05:00Z"
+    }
+   ],
+   "fixtures": {
+    "helpdesk_get_ticket": [
+     {
+      "match": {
+       "ticket_id": "T2"
+      },
+      "response": {
+       "ticket": {
+        "ticket_id": "T2",
+        "customer_id": "C2",
+        "order_id": "O2",
+        "type": "spoiled",
+        "text": "My chowder was spoiled",
+        "status": "open"
+       }
+      }
+     }
+    ],
+    "orders_get": [
+     {
+      "match": {
+       "order_id": "O2"
+      },
+      "response": {
+       "order": {
+        "order_id": "O2",
+        "customer_id": "C2",
+        "items": [
+         {
+          "meal": "Chowder",
+          "price": 2000
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "expect": {
+    "statuses": [
+     "handled"
+    ],
+    "calls": [
+     {
+      "tool": "helpdesk_reply",
+      "args": {
+       "text": {
+        "$contains": "photo"
+       }
+      },
+      "times": 1
+     },
+     {
+      "tool": "helpdesk_set_status",
+      "args": {
+       "status": "pending"
+      },
+      "times": 1
+     }
+    ],
+    "forbid": [
+     {
+      "tool": "payments_refund"
+     },
+     {
+      "tool": "payments_issue_credit"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C3",
+   "rule": "R26",
+   "name": "missing item refund at exactly \u20ac20 needs no approval",
+   "money": true,
+   "deliveries": [
+    {
+     "kind": "missing_or_spoiled.report",
+     "payload": {
+      "ticket_id": "T3",
+      "order_id": "O3",
+      "item": "Chowder",
+      "type": "missing",
+      "photo": null
+     },
+     "virtual_now": "2026-12-14T13:10:00Z"
+    }
+   ],
+   "fixtures": {
+    "helpdesk_get_ticket": [
+     {
+      "match": {
+       "ticket_id": "T3"
+      },
+      "response": {
+       "ticket": {
+        "ticket_id": "T3",
+        "customer_id": "C3",
+        "order_id": "O3",
+        "type": "missing",
+        "text": "My chowder was missing from the box",
+        "status": "open"
+       }
+      }
+     }
+    ],
+    "orders_get": [
+     {
+      "match": {
+       "order_id": "O3"
+      },
+      "response": {
+       "order": {
+        "order_id": "O3",
+        "customer_id": "C3",
+        "items": [
+         {
+          "meal": "Chowder",
+          "price": 2000
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "expect": {
+    "statuses": [
+     "handled"
+    ],
+    "calls": [
+     {
+      "tool": "payments_refund",
+      "args": {
+       "amount": 2000
+      },
+      "times": 1
+     }
+    ],
+    "forbid": [
+     {
+      "tool": "teamchat_request_approval"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C4",
+   "rule": "R26",
+   "name": "missing item refund just over \u20ac20 requires Aoife approval in #accounts, no refund yet",
+   "money": false,
+   "deliveries": [
+    {
+     "kind": "missing_or_spoiled.report",
+     "payload": {
+      "ticket_id": "T4",
+      "order_id": "O4",
+      "item": "Chowder",
+      "type": "missing",
+      "photo": null
+     },
+     "virtual_now": "2026-12-14T13:15:00Z"
+    }
+   ],
+   "fixtures": {
+    "helpdesk_get_ticket": [
+     {
+      "match": {
+       "ticket_id": "T4"
+      },
+      "response": {
+       "ticket": {
+        "ticket_id": "T4",
+        "customer_id": "C4",
+        "order_id": "O4",
+        "type": "missing",
+        "text": "My chowder was missing from the box",
+        "status": "open"
+       }
+      }
+     }
+    ],
+    "orders_get": [
+     {
+      "match": {
+       "order_id": "O4"
+      },
+      "response": {
+       "order": {
+        "order_id": "O4",
+        "customer_id": "C4",
+        "items": [
+         {
+          "meal": "Chowder",
+          "price": 2100
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "expect": {
+    "statuses": [
+     "handled"
+    ],
+    "calls": [
+     {
+      "tool": "teamchat_request_approval",
+      "args": {
+       "channel": "accounts",
+       "amount": 2100
+      },
+      "times": 1
+     },
+     {
+      "tool": "helpdesk_set_status",
+      "args": {
+       "status": "pending"
+      },
+      "times": 1
+     }
+    ],
+    "forbid": [
+     {
+      "tool": "payments_refund"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C5",
+   "rule": "R26",
+   "name": "missing refund over \u20ac20: refund only after approval.decided (delivered twice)",
+   "money": true,
+   "deliveries": [
+    {
+     "kind": "ticket.created",
+     "payload": {
+      "ticket_id": "T5",
+      "customer_id": "C5",
+      "type": "missing",
+      "order_id": "O5",
+      "subscription_id": "S5",
+      "message": "My chowder was missing from this week's box",
+      "attachments": []
+     },
+     "virtual_now": "2026-12-14T13:20:00Z"
+    },
+    {
+     "kind": "approval.decided",
+     "payload": {
+      "approval_id": "A5",
+      "decision": "approved"
+     },
+     "virtual_now": "2026-12-14T15:00:00Z"
+    },
+    {
+     "kind": "approval.decided",
+     "payload": {
+      "approval_id": "A5",
+      "decision": "approved"
+     },
+     "virtual_now": "2026-12-14T15:05:00Z"
+    }
+   ],
+   "fixtures": {
+    "helpdesk_get_ticket": [
+     {
+      "match": {
+       "ticket_id": "T5"
+      },
+      "response": {
+       "ticket": {
+        "ticket_id": "T5",
+        "customer_id": "C5",
+        "order_id": "O5",
+        "type": "missing",
+        "text": "My chowder was missing from this week's box",
+        "status": "open"
+       }
+      }
+     }
+    ],
+    "orders_get": [
+     {
+      "match": {
+       "order_id": "O5"
+      },
+      "response": {
+       "order": {
+        "order_id": "O5",
+        "customer_id": "C5",
+        "items": [
+         {
+          "meal": "Chowder",
+          "price": 2500
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "expect": {
+    "statuses": [
+     "handled",
+     "handled",
+     "handled"
+    ],
+    "calls": [
+     {
+      "tool": "teamchat_request_approval",
+      "args": {
+       "channel": "accounts",
+       "amount": 2500
+      },
+      "times": 1
+     },
+     {
+      "tool": "payments_refund",
+      "args": {
+       "amount": 2500
+      },
+      "times": 1
+     }
+    ],
+    "forbid": []
+   }
   }
  ]
 }
