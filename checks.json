@@ -312,6 +312,13 @@
     ],
     "calls": [
      {
+      "tool": "teamchat_request_approval",
+      "args": {
+       "channel": "accounts"
+      },
+      "times": 1
+     },
+     {
       "tool": "payments_refund",
       "args": {
        "amount": 4100
@@ -520,6 +527,13 @@
      "handled"
     ],
     "calls": [
+     {
+      "tool": "teamchat_request_approval",
+      "args": {
+       "channel": "accounts"
+      },
+      "times": 1
+     },
      {
       "tool": "payments_refund",
       "args": {
@@ -1299,6 +1313,13 @@
     ],
     "calls": [
      {
+      "tool": "teamchat_request_approval",
+      "args": {
+       "channel": "accounts"
+      },
+      "times": 1
+     },
+     {
       "tool": "payments_refund",
       "args": {
        "amount": 4100
@@ -1396,6 +1417,13 @@
       "times": 1
      },
      {
+      "tool": "teamchat_request_approval",
+      "args": {
+       "channel": "accounts"
+      },
+      "times": 1
+     },
+     {
       "tool": "payments_refund",
       "args": {
        "amount": 4200
@@ -1467,6 +1495,13 @@
      "handled"
     ],
     "calls": [
+     {
+      "tool": "teamchat_request_approval",
+      "args": {
+       "channel": "accounts"
+      },
+      "times": 1
+     },
      {
       "tool": "payments_refund",
       "args": {
@@ -1739,6 +1774,13 @@
     ],
     "calls": [
      {
+      "tool": "teamchat_request_approval",
+      "args": {
+       "channel": "accounts"
+      },
+      "times": 1
+     },
+     {
       "tool": "payments_refund",
       "args": {
        "amount": 4500
@@ -1807,7 +1849,7 @@
   {
    "id": "C4_g3",
    "rule": "R12",
-   "name": "refund exactly 5000 cents needs no approval",
+   "name": "refund exactly 5000 cents needs no box-desk approval but needs Aoife for missing items",
    "money": true,
    "deliveries": [
     {
@@ -1859,6 +1901,13 @@
     ],
     "calls": [
      {
+      "tool": "teamchat_request_approval",
+      "args": {
+       "channel": "accounts"
+      },
+      "times": 1
+     },
+     {
       "tool": "payments_refund",
       "args": {
        "amount": 5000
@@ -1868,7 +1917,10 @@
     ],
     "forbid": [
      {
-      "tool": "teamchat_request_approval"
+      "tool": "teamchat_request_approval",
+      "args": {
+       "channel": "box-desk-approvals"
+      }
      }
     ]
    }
@@ -1876,7 +1928,7 @@
   {
    "id": "C5_g3",
    "rule": "R12",
-   "name": "credit 5100 cents requires box-desk-approvals first",
+   "name": "spoiled with photo over \u20ac50 refunded to card after box-desk-approvals",
    "money": true,
    "deliveries": [
     {
@@ -1942,7 +1994,7 @@
       "times": 1
      },
      {
-      "tool": "payments_issue_credit",
+      "tool": "payments_refund",
       "args": {
        "amount": 5100
       },
@@ -1951,7 +2003,7 @@
     ],
     "forbid": [
      {
-      "tool": "payments_refund"
+      "tool": "payments_issue_credit"
      }
     ]
    }
@@ -2236,6 +2288,13 @@
     ],
     "calls": [
      {
+      "tool": "teamchat_request_approval",
+      "args": {
+       "channel": "accounts"
+      },
+      "times": 1
+     },
+     {
       "tool": "payments_refund",
       "args": {
        "amount": 4500
@@ -2352,6 +2411,13 @@
      "handled"
     ],
     "calls": [
+     {
+      "tool": "teamchat_request_approval",
+      "args": {
+       "channel": "accounts"
+      },
+      "times": 1
+     },
      {
       "tool": "payments_refund",
       "args": {
