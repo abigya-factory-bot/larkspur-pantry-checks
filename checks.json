@@ -5616,7 +5616,7 @@
   },
   {
    "id": "C1_g6",
-   "rule": "R12",
+   "rule": "R29",
    "name": "office skip needs office-orders approval first",
    "money": false,
    "deliveries": [
@@ -5696,7 +5696,7 @@
   },
   {
    "id": "C2_g6",
-   "rule": "R12",
+   "rule": "R29",
    "name": "office missing-item refund needs approval, no money moved yet",
    "money": true,
    "deliveries": [
