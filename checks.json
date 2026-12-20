@@ -3450,8 +3450,8 @@
   },
   {
    "id": "C3_g4",
-   "rule": "R23",
-   "name": "spoiled credit day 7 with photo",
+   "rule": "R32",
+   "name": "spoiled with photo: card refund within 7 days",
    "money": true,
    "deliveries": [
     {
@@ -3532,14 +3532,19 @@
     ],
     "calls": [
      {
-      "tool": "payments_issue_credit",
+      "tool": "payments_refund",
       "args": {
+       "order_id": "ORD-8802",
        "amount": 1200
       },
       "times": 1
      }
     ],
-    "forbid": []
+    "forbid": [
+     {
+      "tool": "payments_issue_credit"
+     }
+    ]
    }
   },
   {
